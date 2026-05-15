@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POWER ELITE Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">PE</div>
+        <div>
+          <h1>POWER ELITE</h1>
+          <span>MT5 License Core</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="nav-link is-active" data-view="dashboard">
+          <span class="nav-icon dashboard-icon"></span>
+          Dashboard
+        </button>
+        <button class="nav-link" data-view="licenses">
+          <span class="nav-icon license-icon"></span>
+          Licenses
+        </button>
+        <button class="nav-link" data-view="logs">
+          <span class="nav-icon logs-icon"></span>
+          Logs
+        </button>
+        <button class="nav-link" data-view="performance">
+          <span class="nav-icon analytics-icon"></span>
+          Performance
+        </button>
+        <button class="nav-link" data-view="blacklist">
+          <span class="nav-icon blacklist-icon"></span>
+          Blacklist
+        </button>
+        <button class="nav-link" data-view="analytics">
+          <span class="nav-icon analytics-icon"></span>
+          Analytics
+        </button>
+        <button class="nav-link" data-view="settings">
+          <span class="nav-icon settings-icon"></span>
+          Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <span>API Layer</span>
+        <strong id="sidebarApiStatus">Sandbox Mode</strong>
+        <div class="signal-bars">
+          <i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Toggle navigation">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="search-wrap">
+          <span class="search-icon"></span>
+          <input id="globalSearch" type="search" placeholder="Search license, HWID, account, client">
+        </div>
+        <div class="topbar-cluster">
+          <div class="api-pill" id="apiStatus">
+            <span></span>
+            Local Simulation
+          </div>
+          <div class="clock" id="liveClock">--:--:--</div>
+          <div class="admin-chip">
+            <span>AD</span>
+            Admin
+          </div>
+        </div>
+      </header>
+
+      <section class="hero-panel">
+        <div>
+          <p class="eyebrow">Institutional MT5 Control Center</p>
+          <h2>License operations for POWER ELITE</h2>
+          <p class="hero-copy">Manage activation, HWID, remote status, blacklist and live audit telemetry from one secure command surface.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="primary-btn" id="openCreateModal">Create License</button>
+          <button class="ghost-btn" data-view-jump="logs">View Logs</button>
+        </div>
+      </section>
+
+      <section class="view is-visible" id="dashboardView" data-view-panel="dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="content-grid">
+          <section class="panel wide-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">License Desk</p>
+                <h3>Active Portfolio</h3>
+              </div>
+              <button class="small-btn" data-view-jump="licenses">Open Licenses</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>License Key</th>
+                    <th>Active</th>
+                    <th>Expiration</th>
+                    <th>HWID</th>
+                    <th>MT5 Account</th>
+                    <th>Version</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardLicenseRows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <aside class="panel pulse-panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="eyebrow">Online State</p>
+                <h3>Bots Connected</h3>
+              </div>
+            </div>
+            <div class="orbital-meter">
+              <div class="orbital-core">
+                <strong id="connectedBots">0</strong>
+                <span>live nodes</span>
+              </div>
+            </div>
+            <div class="mini-stat">
+              <span>Request velocity</span>
+              <strong id="requestVelocity">0/min</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Blocked events</span>
+              <strong id="blockedEvents">0</strong>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="licensesView" data-view-panel="licenses">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Registry</p>
+              <h3>Licenses</h3>
+            </div>
+            <button class="primary-btn small-primary" id="openCreateModalSecondary">Create License</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>License Key</th>
+                  <th>Active</th>
+                  <th>Expiration</th>
+                  <th>HWID</th>
+                  <th>MT5 Account</th>
+                  <th>Version</th>
+                  <th>Last Login</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="licenseRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="logsView" data-view-panel="logs">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Telemetry</p>
+              <h3>Real Time Logs</h3>
+            </div>
+            <span class="live-badge"><i></i> Streaming</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>License</th>
+                  <th>Account</th>
+                  <th>HWID</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="logRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="performanceView" data-view-panel="performance">
+        <div class="performance-summary" id="performanceSummary"></div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Trading Results</p>
+              <h3>Account Performance</h3>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>MT5 Account</th>
+                  <th>License</th>
+                  <th>Total</th>
+                  <th>Wins</th>
+                  <th>Losses</th>
+                  <th>BE</th>
+                  <th>Win Rate</th>
+                  <th>Net Profit</th>
+                  <th>Last Trade</th>
+                </tr>
+              </thead>
+              <tbody id="tradeStatsRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Closed Deals</p>
+              <h3>Trade History</h3>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Account</th>
+                  <th>Symbol</th>
+                  <th>Type</th>
+                  <th>Lot</th>
+                  <th>Open</th>
+                  <th>Close</th>
+                  <th>Net</th>
+                  <th>Result</th>
+                  <th>Ticket</th>
+                </tr>
+              </thead>
+              <tbody id="tradeRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="blacklistView" data-view-panel="blacklist">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Risk Control</p>
+              <h3>Blacklist</h3>
+            </div>
+          </div>
+          <form class="blacklist-form" id="blacklistForm">
+            <input name="license" placeholder="License">
+            <input name="hwid" placeholder="HWID">
+            <input name="reason" placeholder="Reason">
+            <button class="primary-btn small-primary" type="submit">Add</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>License</th>
+                  <th>HWID</th>
+                  <th>Reason</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="blacklistRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="analyticsView" data-view-panel="analytics">
+        <div class="analytics-grid">
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="eyebrow">Demand</p>
+                <h3>Requests Today</h3>
+              </div>
+            </div>
+            <div class="chart-bars" id="requestChart"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="eyebrow">Health</p>
+                <h3>License Mix</h3>
+              </div>
+            </div>
+            <div class="donut-wrap">
+              <div class="donut" id="licenseDonut"></div>
+              <div>
+                <p><strong id="activeRatio">0%</strong> active</p>
+                <span>Portfolio availability</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="settingsView" data-view-panel="settings">
+        <section class="panel settings-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Configuration</p>
+              <h3>Remote Control</h3>
+            </div>
+          </div>
+          <div class="settings-list">
+            <label>
+              <span>API endpoint</span>
+              <input value="const API_URL = &quot;&quot;" readonly>
+            </label>
+            <label>
+              <span>License heartbeat</span>
+              <select>
+                <option>15 seconds</option>
+                <option>30 seconds</option>
+                <option>60 seconds</option>
+              </select>
+            </label>
+            <label class="switch-row">
+              <span>Strict HWID validation</span>
+              <input type="checkbox" checked>
+            </label>
+            <label class="switch-row">
+              <span>Remote kill switch</span>
+              <input type="checkbox">
+            </label>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="licenseModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Provisioning</p>
+          <h3 id="modalTitle">Create License</h3>
+        </div>
+        <button class="icon-button" id="closeModal" aria-label="Close modal">x</button>
+      </div>
+      <form id="licenseForm" class="license-form">
+        <label>
+          <span>License Key</span>
+          <input name="licenseKey" placeholder="PE-XXXX-XXXX-XXXX" required>
+        </label>
+        <label>
+          <span>Expiration</span>
+          <input name="expiration" type="date" required>
+        </label>
+        <label>
+          <span>MT5 Account</span>
+          <input name="account" placeholder="88421056" required>
+        </label>
+        <label>
+          <span>Version</span>
+          <input name="version" placeholder="v2.8.1" required>
+        </label>
+        <label class="switch-row form-switch">
+          <span>Active</span>
+          <input name="active" type="checkbox" checked>
+        </label>
+        <button class="primary-btn" type="submit">Create License</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
